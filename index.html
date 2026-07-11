@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bingo do Arraiá</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wood-dark:#4a2c17;
+    --wood:#7a4a24;
+    --wood-light:#c07f3f;
+    --check-red:#b8332b;
+    --cream:#fdf1da;
+    --mustard:#e3a728;
+    --green:#3f7d4f;
+    --blue:#2d6a9f;
+    --pink:#c4477a;
+    --flame:#f2994a;
+    --ink:#3a2416;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Quicksand',sans-serif;
+    color:var(--ink);
+    background:
+      repeating-linear-gradient(45deg, #b8332b 0 26px, #fdf1da 26px 52px),
+      repeating-linear-gradient(-45deg, #b8332b 0 26px, transparent 26px 52px);
+    background-blend-mode:multiply;
+    background-size:73px 73px;
+    padding-bottom:60px;
+  }
+  h1,h2,h3,.display{font-family:'Baloo 2',cursive;}
+
+  /* ===== garland ===== */
+  .garland{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    padding:14px 10px 26px;
+    overflow-x:auto;
+  }
+  .flag{
+    width:0;height:0;
+    border-left:22px solid transparent;
+    border-right:22px solid transparent;
+    border-top:34px solid var(--f);
+    flex-shrink:0;
+    animation:sway 2.6s ease-in-out infinite;
+    transform-origin:top center;
+  }
+  .flag:nth-child(odd){animation-delay:.3s;}
+  .flag:nth-child(3n){animation-delay:.6s;}
+  @keyframes sway{
+    0%,100%{transform:rotate(-4deg);}
+    50%{transform:rotate(4deg);}
+  }
+
+  header.title{
+    text-align:center;
+    margin-bottom:20px;
+  }
+  header.title h1{
+    font-size:clamp(2.2rem,6vw,3.6rem);
+    color:var(--cream);
+    text-shadow:3px 3px 0 var(--wood-dark), 0 0 18px rgba(0,0,0,.3);
+    margin:0;
+    letter-spacing:1px;
+  }
+  header.title p{
+    color:var(--cream);
+    font-weight:700;
+    margin:6px 0 0;
+    font-size:1.05rem;
+    text-shadow:1px 1px 2px rgba(0,0,0,.4);
+  }
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 18px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:22px;
+  }
+  @media(min-width:960px){
+    .wrap{grid-template-columns:400px 1fr;align-items:start;}
+  }
+
+  .panel{
+    background:linear-gradient(180deg,var(--wood) 0%, var(--wood-dark) 100%);
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 10px 0 rgba(0,0,0,.25), 0 14px 24px rgba(0,0,0,.35);
+    border:4px solid var(--wood-light);
+  }
+  .panel h2{
+    color:var(--cream);
+    margin:0 0 14px;
+    font-size:1.3rem;
+    text-align:center;
+    text-shadow:2px 2px 0 rgba(0,0,0,.3);
+  }
+
+  /* ===== roda de fogo (spinner) ===== */
+  .wheel-area{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+  }
+  .wheel-frame{
+    position:relative;
+    width:230px;height:230px;
+  }
+  .pointer{
+    position:absolute;
+    top:-14px;left:50%;
+    transform:translateX(-50%);
+    width:0;height:0;
+    border-left:14px solid transparent;
+    border-right:14px solid transparent;
+    border-bottom:24px solid var(--cream);
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));
+    z-index:3;
+  }
+  .wheel{
+    width:100%;height:100%;
+    border-radius:50%;
+    background:conic-gradient(
+      var(--check-red) 0deg 30deg, var(--mustard) 30deg 60deg,
+      var(--green) 60deg 90deg, var(--blue) 90deg 120deg,
+      var(--pink) 120deg 150deg, var(--check-red) 150deg 180deg,
+      var(--mustard) 180deg 210deg, var(--green) 210deg 240deg,
+      var(--blue) 240deg 270deg, var(--pink) 270deg 300deg,
+      var(--check-red) 300deg 330deg, var(--mustard) 330deg 360deg
+    );
+    border:8px solid var(--wood-dark);
+    box-shadow:0 0 0 4px var(--wood-light), inset 0 0 20px rgba(0,0,0,.4);
+    transition:transform 3.2s cubic-bezier(.17,.67,.16,1);
+    position:relative;
+  }
+  .wheel::after{
+    content:'🔥';
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-size:2.4rem;
+    background:var(--wood-dark);
+    width:56px;height:56px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    border:4px solid var(--wood-light);
+  }
+  .spark{
+    position:absolute;
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--flame);
+    opacity:0;
+    pointer-events:none;
+  }
+  .wheel-frame.spinning .spark{
+    animation:sparkfly .9s ease-out infinite;
+  }
+  @keyframes sparkfly{
+    0%{opacity:1; transform:translate(0,0) scale(1);}
+    100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(.2);}
+  }
+
+  button{
+    font-family:'Baloo 2',cursive;
+    cursor:pointer;
+    border:none;
+  }
+  .btn{
+    background:var(--mustard);
+    color:var(--wood-dark);
+    padding:12px 28px;
+    border-radius:30px;
+    font-size:1.15rem;
+    font-weight:700;
+    box-shadow:0 5px 0 #a3781b, 0 6px 10px rgba(0,0,0,.3);
+    transition:transform .1s;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 #a3781b;}
+  .btn:disabled{opacity:.5; cursor:not-allowed;}
+  .btn.small{
+    padding:8px 16px;
+    font-size:.9rem;
+    box-shadow:0 4px 0 #a3781b, 0 5px 8px rgba(0,0,0,.25);
+  }
+  .btn.ghost{
+    background:transparent;
+    border:2px solid var(--cream);
+    color:var(--cream);
+    box-shadow:none;
+  }
+  .btn.ghost:active{transform:translateY(2px);}
+
+  /* current draw plaque */
+  .plaque{
+    background:var(--cream);
+    border:6px solid var(--wood-dark);
+    border-radius:14px;
+    padding:10px 24px;
+    text-align:center;
+    min-width:160px;
+    box-shadow:inset 0 0 0 3px var(--wood-light);
+  }
+  .plaque .label{font-size:.85rem;font-weight:700;color:var(--wood);}
+  .plaque .value{
+    font-size:2.6rem;
+    font-weight:800;
+    color:var(--check-red);
+    line-height:1;
+    animation:pop .4s ease;
+  }
+  @keyframes pop{
+    0%{transform:scale(.4); opacity:0;}
+    70%{transform:scale(1.15);}
+    100%{transform:scale(1); opacity:1;}
+  }
+  .remaining{color:var(--cream); font-size:.9rem; font-weight:600;}
+
+  /* history strip */
+  .history{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    justify-content:center;
+    max-height:130px;
+    overflow-y:auto;
+    padding:8px;
+    background:rgba(0,0,0,.15);
+    border-radius:10px;
+  }
+  .chip{
+    background:var(--cream);
+    color:var(--wood-dark);
+    font-weight:700;
+    font-size:.8rem;
+    padding:4px 8px;
+    border-radius:8px;
+    border:2px solid var(--wood-light);
+  }
+  .chip.last{background:var(--mustard); color:var(--wood-dark);}
+
+  /* ===== FESTA board ===== */
+  .board{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:6px;
+  }
+  .board .col-head{
+    text-align:center;
+    color:var(--wood-dark);
+    font-weight:800;
+    font-size:1.5rem;
+    background:var(--cream);
+    border-radius:8px;
+    padding:4px 0;
+    border:3px solid var(--wood-dark);
+  }
+  .cell{
+    aspect-ratio:1;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--cream);
+    border-radius:8px;
+    font-weight:700;
+    font-size:.95rem;
+    color:var(--wood);
+    border:2px solid rgba(74,44,23,.25);
+    transition:all .25s;
+  }
+  .cell.called{
+    background:var(--green);
+    color:var(--cream);
+    border-color:var(--wood-dark);
+    transform:scale(1.05);
+    box-shadow:0 0 0 3px rgba(255,255,255,.4) inset;
+  }
+
+  /* confetti overlay */
+  #confetti-layer{
+    position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:999;
+  }
+  .confetti-flag{
+    position:absolute; top:-30px;
+    width:0;height:0;
+    border-left:9px solid transparent;
+    border-right:9px solid transparent;
+    border-top:14px solid var(--c);
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(110vh) rotate(360deg); }
+  }
+
+  footer{
+    text-align:center;
+    color:var(--cream);
+    font-size:.85rem;
+    padding-top:30px;
+    text-shadow:1px 1px 2px rgba(0,0,0,.4);
+  }
+</style>
+</head>
+<body>
+
+<div id="confetti-layer"></div>
+
+<div class="garland" id="garland"></div>
+
+<header class="title">
+  <h1>🌽 Bingo do Arraiá 🔥</h1>
+  <p>Sorteio de números com Roda de Fogo — F・E・S・T・A</p>
+</header>
+
+<div class="wrap">
+  <section class="panel wheel-area">
+    <h2>Roda de Fogo</h2>
+    <div class="wheel-frame" id="wheelFrame">
+      <div class="pointer"></div>
+      <div class="wheel" id="wheel"></div>
+    </div>
+    <button class="btn" id="spinBtn">Girar e sortear!</button>
+    <div class="plaque">
+      <div class="label">NÚMERO SORTEADO</div>
+      <div class="value" id="currentValue">--</div>
+    </div>
+    <div class="remaining" id="remainingText">75 números restantes</div>
+    <div class="history" id="history"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+      <button class="btn small" id="bingoBtn">🎉 Alguém gritou BINGO!</button>
+      <button class="btn ghost small" id="resetBtn">Recomeçar jogo</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Painel FESTA</h2>
+    <div class="board" id="board"></div>
+  </section>
+</div>
+
+<footer>Feita para o arraiá — clique em "Girar e sortear!" pra chamar o próximo número 🎉</footer>
+
+<script>
+const COLUMNS = [
+  {letter:'F', min:1, max:15},
+  {letter:'E', min:16,max:30},
+  {letter:'S', min:31,max:45},
+  {letter:'T', min:46,max:60},
+  {letter:'A', min:61,max:75},
+];
+const FLAG_COLORS = ['#b8332b','#e3a728','#3f7d4f','#2d6a9f','#c4477a','#fdf1da'];
+
+let remaining = [];
+let called = [];
+let spinning = false;
+
+function resetPool(){
+  remaining = [];
+  for(let i=1;i<=75;i++) remaining.push(i);
+  called = [];
+}
+
+function colOf(n){
+  return COLUMNS.find(c => n>=c.min && n<=c.max);
+}
+
+/* ---------- garland ---------- */
+function buildGarland(){
+  const g = document.getElementById('garland');
+  g.innerHTML='';
+  for(let i=0;i<18;i++){
+    const f = document.createElement('div');
+    f.className='flag';
+    f.style.setProperty('--f', FLAG_COLORS[i % FLAG_COLORS.length]);
+    g.appendChild(f);
+  }
+}
+
+/* ---------- board ---------- */
+function buildBoard(){
+  const board = document.getElementById('board');
+  board.innerHTML='';
+  COLUMNS.forEach(c=>{
+    const h = document.createElement('div');
+    h.className='col-head';
+    h.textContent = c.letter;
+    board.appendChild(h);
+  });
+  // 15 rows
+  for(let r=0;r<15;r++){
+    COLUMNS.forEach(c=>{
+      const n = c.min + r;
+      const cell = document.createElement('div');
+      cell.className='cell';
+      cell.id = 'cell-'+n;
+      cell.textContent = n;
+      board.appendChild(cell);
+    });
+  }
+}
+
+function markCalledOnBoard(n){
+  const cell = document.getElementById('cell-'+n);
+  if(cell) cell.classList.add('called');
+}
+
+/* ---------- sparks ---------- */
+function buildSparks(){
+  const frame = document.getElementById('wheelFrame');
+  for(let i=0;i<10;i++){
+    const s = document.createElement('div');
+    s.className='spark';
+    const angle = Math.random()*Math.PI*2;
+    const dist = 60+Math.random()*40;
+    s.style.setProperty('--dx', Math.cos(angle)*dist+'px');
+    s.style.setProperty('--dy', Math.sin(angle)*dist+'px');
+    s.style.left = (105+Math.random()*20-10)+'px';
+    s.style.top = (105+Math.random()*20-10)+'px';
+    s.style.animationDelay = (Math.random()*.6)+'s';
+    frame.appendChild(s);
+  }
+}
+
+/* ---------- history ---------- */
+function renderHistory(){
+  const h = document.getElementById('history');
+  h.innerHTML='';
+  called.slice().reverse().forEach((n,idx)=>{
+    const chip = document.createElement('div');
+    chip.className='chip'+(idx===0?' last':'');
+    chip.textContent = n;
+    h.appendChild(chip);
+  });
+}
+
+/* ---------- spin & draw ---------- */
+document.getElementById('spinBtn').addEventListener('click', ()=>{
+  if(spinning) return;
+  if(remaining.length===0){
+    document.getElementById('spinBtn').textContent='Acabou! Novo jogo pra continuar';
+    document.getElementById('spinBtn').disabled = true;
+    return;
+  }
+  spinning = true;
+  const wheel = document.getElementById('wheel');
+  const frame = document.getElementById('wheelFrame');
+  frame.classList.add('spinning');
+  const currentRotation = wheel._rotation || 0;
+  const newRotation = currentRotation + 1440 + Math.random()*360;
+  wheel._rotation = newRotation;
+  wheel.style.transform = 'rotate('+newRotation+'deg)';
+
+  setTimeout(()=>{
+    frame.classList.remove('spinning');
+    const idx = Math.floor(Math.random()*remaining.length);
+    const n = remaining.splice(idx,1)[0];
+    called.push(n);
+    document.getElementById('currentValue').textContent = n;
+    document.getElementById('currentValue').style.animation='none';
+    void document.getElementById('currentValue').offsetWidth;
+    document.getElementById('currentValue').style.animation='pop .4s ease';
+    document.getElementById('remainingText').textContent = remaining.length+' números restantes';
+    markCalledOnBoard(n);
+    renderHistory();
+    spinning = false;
+  }, 3200);
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  resetPool();
+  document.getElementById('currentValue').textContent='--';
+  document.getElementById('remainingText').textContent='75 números restantes';
+  document.getElementById('spinBtn').disabled=false;
+  document.getElementById('spinBtn').textContent='Girar e sortear!';
+  document.querySelectorAll('.cell.called').forEach(c=>c.classList.remove('called'));
+  renderHistory();
+});
+
+document.getElementById('bingoBtn').addEventListener('click', launchConfetti);
+
+/* ---------- confetti ---------- */
+function launchConfetti(){
+  const layer = document.getElementById('confetti-layer');
+  for(let i=0;i<40;i++){
+    const f = document.createElement('div');
+    f.className='confetti-flag';
+    f.style.left = Math.random()*100+'vw';
+    f.style.setProperty('--c', FLAG_COLORS[Math.floor(Math.random()*FLAG_COLORS.length)]);
+    f.style.animationDuration = (2+Math.random()*2)+'s';
+    layer.appendChild(f);
+    setTimeout(()=>f.remove(), 4200);
+  }
+}
+
+/* ---------- init ---------- */
+resetPool();
+buildGarland();
+buildBoard();
+buildSparks();
+renderHistory();
+</script>
+</body>
+</html>
